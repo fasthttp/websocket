@@ -22,7 +22,9 @@ func TestTruncWriter(t *testing.T) {
 			if m > n {
 				m = n
 			}
-			_, _ = w.Write(p[:m])
+			if k, err := w.Write(p[:m]); err != nil || k != m {
+				t.Fatalf("%d: Write(%d bytes) = %d, %v", n, m, k, err)
+			}
 			p = p[m:]
 		}
 		if b.String() != data[:len(data)-len(w.p)] {
