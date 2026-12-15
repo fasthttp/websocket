@@ -91,7 +91,11 @@ func (w *truncWriter) Write(p []byte) (int, error) {
 	copy(w.p[:], w.p[m:])
 	copy(w.p[len(w.p)-m:], p[len(p)-m:])
 	nn, err := w.w.Write(p[:len(p)-m])
-	return n + nn, err
+	if err != nil {
+		return n + nn, err
+	}
+	// The held back tail counts as written, or flate reports io.ErrShortWrite.
+	return n + len(p), nil
 }
 
 type flateWriteWrapper struct {
